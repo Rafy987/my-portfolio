@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abdul Rafay Minhas — MERN Stack Developer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              950: '#050811',
+              900: '#0a0f1e',
+              800: '#111827',
+              700: '#1e293b',
+              600: '#334155',
+            },
+            cyan: {
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+            },
+            violet: {
+              400: '#a78bfa',
+              500: '#8b5cf6',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #050811;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 128px 128px;
+    }
+
+    /* ── Glow orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-cyan  { width: 600px; height: 600px; background: rgba(6,182,212,0.08); top: -200px; left: -200px; }
+    .orb-violet{ width: 500px; height: 500px; background: rgba(139,92,246,0.07); bottom: 10%; right: -150px; }
+    .orb-blue  { width: 400px; height: 400px; background: rgba(59,130,246,0.06); top: 40%; left: 30%; }
+
+    /* ── Navbar ── */
+    #navbar {
+      transition: background 0.4s ease, backdrop-filter 0.4s ease, box-shadow 0.4s ease;
+    }
+    #navbar.scrolled {
+      background: rgba(5,8,17,0.85) !important;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .nav-link {
+      position: relative;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      transition: color 0.3s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: linear-gradient(90deg, #22d3ee, #8b5cf6);
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover { color: #e2e8f0; }
+    .nav-link:hover::after { width: 100%; }
+
+    /* ── Hero ── */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(6,182,212,0.08);
+      border: 1px solid rgba(6,182,212,0.2);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.78rem;
+      font-family: 'Syne', sans-serif;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #22d3ee;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px;
+      background: #22d3ee;
+      border-radius: 50%;
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #22d3ee 0%, #8b5cf6 50%, #22d3ee 100%);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 5s ease infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      padding: 14px 32px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #22d3ee, #a78bfa);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(6,182,212,0.3); }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-primary span { position: relative; z-index: 1; }
+    .btn-primary i { position: relative; z-index: 1; }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      padding: 13px 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      cursor: pointer;
+      transition: border-color 0.3s, background 0.3s, transform 0.2s;
+    }
+    .btn-outline:hover {
+      border-color: rgba(6,182,212,0.4);
+      background: rgba(6,182,212,0.05);
+      transform: translateY(-2px);
+    }
+
+    /* ── Section styles ── */
+    .section-tag {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #22d3ee;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #f1f5f9;
+    }
+
+    /* ── Cards ── */
+    .glass-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    }
+    .glass-card:hover {
+      border-color: rgba(6,182,212,0.25);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(6,182,212,0.06);
+    }
+
+    /* ── Timeline ── */
+    .timeline-line {
+      position: absolute;
+      left: 20px;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(6,182,212,0.4) 20%, rgba(139,92,246,0.4) 80%, transparent);
+    }
+    .timeline-dot {
+      position: absolute;
+      left: 12px;
+      width: 17px; height: 17px;
+      border-radius: 50%;
+      background: #050811;
+      border: 2px solid #22d3ee;
+      box-shadow: 0 0 0 4px rgba(6,182,212,0.1), 0 0 20px rgba(6,182,212,0.3);
+    }
+
+    /* ── Skill progress ── */
+    .skill-bar-track {
+      height: 4px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .skill-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+      border-radius: 999px;
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ── Tech badges ── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      background: rgba(6,182,212,0.1);
+      border: 1px solid rgba(6,182,212,0.2);
+      color: #22d3ee;
+    }
+    .badge-violet {
+      background: rgba(139,92,246,0.1);
+      border-color: rgba(139,92,246,0.2);
+      color: #a78bfa;
+    }
+
+    /* ── Contact form ── */
+    .form-input {
+      width: 100%;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: #e2e8f0;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      outline: none;
+    }
+    .form-input::placeholder { color: #475569; }
+    .form-input:focus {
+      border-color: rgba(6,182,212,0.4);
+      box-shadow: 0 0 0 3px rgba(6,182,212,0.08);
+    }
+
+    /* ── Animations ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Mobile menu ── */
+    #mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 0;
+    }
+    #mobile-menu.open { display: flex; }
+
+    /* ── Scroll indicator ── */
+    #scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+      z-index: 9999;
+      width: 0%;
+      transition: width 0.1s;
+    }
+
+    /* ── Floating social ── */
+    .social-float a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #64748b;
+      font-size: 0.85rem;
+      transition: all 0.3s;
+    }
+    .social-float a:hover {
+      color: #22d3ee;
+      border-color: rgba(6,182,212,0.3);
+      background: rgba(6,182,212,0.08);
+      transform: translateY(-3px);
+    }
+
+    /* ── Cursor glow ── */
+    .cursor-glow {
+      position: fixed;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(6,182,212,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+      transform: translate(-50%, -50%);
+      transition: left 0.3s ease, top 0.3s ease;
+    }
+
+    /* Content above overlays */
+    section, nav, footer { position: relative; z-index: 2; }
+  </style>
+</head>
+<body>
+
+<!-- Background orbs -->
+<div class="orb orb-cyan"></div>
+<div class="orb orb-violet"></div>
+<div class="orb orb-blue"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+<div id="scroll-progress"></div>
+
+<!-- ═══════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="flex items-center justify-between h-16">
+      <!-- Logo -->
+      <a href="#hero" class="font-display font-800 text-lg tracking-tight">
+        <span class="gradient-text font-bold" style="font-family:'Syne',sans-serif;font-weight:800;">ARM</span>
+        <span class="text-slate-500 ml-1 text-sm font-normal" style="font-family:'DM Sans',sans-serif;">.dev</span>
+      </a>
+
+      <!-- Desktop links -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#experience"     class="nav-link">Experience</a>
+        <a href="#certifications" class="nav-link">Certifications</a>
+        <a href="#projects"       class="nav-link">Projects</a>
+        <a href="#skills"         class="nav-link">Skills</a>
+        <a href="#contact"        class="nav-link">Contact</a>
+      </div>
+
+      <!-- Desktop CTA -->
+      <a href="#contact" class="hidden md:inline-flex btn-primary text-sm py-2.5 px-5">
+        <i class="fa-regular fa-paper-plane"></i>
+        <span>Hire Me</span>
+      </a>
+
+      <!-- Hamburger -->
+      <button id="hamburger" class="md:hidden flex flex-col gap-1.5 p-2 cursor-pointer" aria-label="Toggle menu">
+        <span class="w-6 h-0.5 bg-slate-400 transition-all duration-300" id="h1"></span>
+        <span class="w-6 h-0.5 bg-slate-400 transition-all duration-300" id="h2"></span>
+        <span class="w-4 h-0.5 bg-slate-400 transition-all duration-300" id="h3"></span>
+      </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="md:hidden border-t border-white/5 bg-slate-950/95 backdrop-blur-xl -mx-6 px-6 pb-4 pt-2">
+      <a href="#experience"     class="nav-link block py-3 border-b border-white/5">Experience</a>
+      <a href="#certifications" class="nav-link block py-3 border-b border-white/5">Certifications</a>
+      <a href="#projects"       class="nav-link block py-3 border-b border-white/5">Projects</a>
+      <a href="#skills"         class="nav-link block py-3 border-b border-white/5">Skills</a>
+      <a href="#contact"        class="nav-link block py-3 border-b border-white/5">Contact</a>
+      <a href="#contact"    class="btn-primary mt-4 w-full justify-center text-sm">
+        <i class="fa-regular fa-paper-plane"></i><span>Hire Me</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<section id="hero" class="min-h-screen flex items-center pt-16">
+  <div class="max-w-6xl mx-auto px-6 py-24 w-full">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+      <!-- Left column -->
+      <div class="space-y-8">
+        <div class="hero-badge fade-up">
+          <span class="dot"></span>
+          Available for opportunities
+        </div>
+
+        <div class="fade-up" style="transition-delay:0.1s">
+          <h1 class="section-title text-5xl md:text-6xl xl:text-7xl mb-4 leading-[1.05]">
+            Abdul<br/>
+            <span class="gradient-text">Rafay</span><br/>
+            Minhas
+          </h1>
+          <div class="flex items-center gap-3 mt-4">
+            <div class="h-px w-12 bg-gradient-to-r from-cyan-400 to-violet-500"></div>
+            <p class="text-slate-400 font-body text-sm tracking-widest uppercase">MERN Stack · AI · Full-Stack</p>
+          </div>
+        </div>
+
+        <p class="text-slate-400 text-lg leading-relaxed max-w-lg fade-up" style="transition-delay:0.2s">
+          Software Engineering student at <span class="text-slate-200">COMSATS University</span> with
+          <span class="text-cyan-400 font-semibold">4+ years</span> of freelance experience building
+          scalable, AI-driven full-stack web applications.
+        </p>
+
+        <div class="flex flex-wrap gap-4 fade-up" style="transition-delay:0.3s">
+          <a href="#projects" class="btn-primary">
+            <i class="fa-solid fa-code"></i>
+            <span>View Work</span>
+          </a>
+          <a href="#contact" class="btn-outline">
+            <i class="fa-regular fa-envelope"></i>
+            <span>Contact Me</span>
+          </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="flex flex-wrap gap-8 pt-4 fade-up" style="transition-delay:0.4s">
+          <div>
+            <p class="text-3xl font-display font-800 gradient-text" style="font-weight:800;">50+</p>
+            <p class="text-slate-500 text-sm mt-1">Projects Delivered</p>
+          </div>
+          <div class="w-px bg-white/5"></div>
+          <div>
+            <p class="text-3xl font-display font-800 gradient-text" style="font-weight:800;">4+</p>
+            <p class="text-slate-500 text-sm mt-1">Years Experience</p>
+          </div>
+          <div class="w-px bg-white/5"></div>
+          <div>
+            <p class="text-3xl font-display font-800 gradient-text" style="font-weight:800;">5★</p>
+            <p class="text-slate-500 text-sm mt-1">Client Rating</p>
+          </div>
+        </div>
+
+        <!-- Social -->
+        <div class="flex items-center gap-3 social-float fade-up" style="transition-delay:0.5s">
+          <a href="https://github.com/Rafy987" target="_blank" title="GitHub"><i class="fa-brands fa-github"></i></a>
+          <a href="https://linkedin.com/in/rafayminhas" target="_blank" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="mailto:abdulrafayminhas23@gmail.com" title="Email"><i class="fa-regular fa-envelope"></i></a>
+          <a href="tel:+923076777259" title="Phone"><i class="fa-solid fa-phone"></i></a>
+        </div>
+      </div>
+
+      <!-- Right column — decorative code card -->
+      <div class="hidden lg:block fade-up" style="transition-delay:0.3s">
+        <div class="glass-card p-6 font-mono text-sm relative overflow-hidden" style="border-color:rgba(6,182,212,0.15);">
+          <!-- Terminal dots -->
+          <div class="flex gap-2 mb-6">
+            <span class="w-3 h-3 rounded-full bg-red-500/70"></span>
+            <span class="w-3 h-3 rounded-full bg-yellow-500/70"></span>
+            <span class="w-3 h-3 rounded-full bg-green-500/70"></span>
+            <span class="ml-4 text-slate-600 text-xs flex items-center">portfolio.js</span>
+          </div>
+
+          <!-- Code lines -->
+          <div class="space-y-1.5 leading-relaxed">
+            <div><span class="text-violet-400">const</span> <span class="text-cyan-400">developer</span> <span class="text-slate-400">=</span> <span class="text-slate-300">{</span></div>
+            <div class="pl-4"><span class="text-slate-400">name:</span> <span class="text-green-400">'Abdul Rafay Minhas'</span><span class="text-slate-500">,</span></div>
+            <div class="pl-4"><span class="text-slate-400">role:</span> <span class="text-green-400">'MERN Stack Developer'</span><span class="text-slate-500">,</span></div>
+            <div class="pl-4"><span class="text-slate-400">experience:</span> <span class="text-orange-400">4</span><span class="text-slate-500">,  <span class="text-slate-600">// years</span></span></div>
+            <div class="pl-4"><span class="text-slate-400">stack:</span> <span class="text-slate-300">[</span></div>
+            <div class="pl-8"><span class="text-green-400">'React.js'</span><span class="text-slate-500">,</span> <span class="text-green-400">'Node.js'</span><span class="text-slate-500">,</span></div>
+            <div class="pl-8"><span class="text-green-400">'Express'</span><span class="text-slate-500">,</span> <span class="text-green-400">'MongoDB'</span><span class="text-slate-500">,</span></div>
+            <div class="pl-8"><span class="text-green-400">'OpenAI API'</span><span class="text-slate-500">,</span> <span class="text-green-400">'TensorFlow'</span></div>
+            <div class="pl-4"><span class="text-slate-300">]</span><span class="text-slate-500">,</span></div>
+            <div class="pl-4"><span class="text-slate-400">currentlyBuilding:</span></div>
+            <div class="pl-8"><span class="text-green-400">'AI-Powered Apps'</span><span class="text-slate-500">,</span></div>
+            <div class="pl-4"><span class="text-slate-400">availableForWork:</span> <span class="text-cyan-400">true</span></div>
+            <div><span class="text-slate-300">};</span></div>
+            <div class="mt-3 text-slate-600">&nbsp;</div>
+            <div>
+              <span class="text-slate-600">// </span>
+              <span class="text-slate-500">Let's build something</span>
+              <span class="text-cyan-400 animate-pulse"> ▊</span>
+            </div>
+          </div>
+
+          <!-- Glow overlay -->
+          <div class="absolute inset-0 rounded-2xl pointer-events-none"
+               style="background:radial-gradient(circle at 80% 20%, rgba(6,182,212,0.05) 0%, transparent 60%)"></div>
+        </div>
+
+        <!-- Location + availability chips -->
+        <div class="flex gap-3 mt-4">
+          <div class="glass-card px-4 py-2 text-xs text-slate-400 flex items-center gap-2">
+            <i class="fa-solid fa-location-dot text-cyan-400"></i>
+            Islamabad, Pakistan
+          </div>
+          <div class="glass-card px-4 py-2 text-xs text-slate-400 flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-violet-400"></i>
+            COMSATS University
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     EXPERIENCE
+════════════════════════════════════════════ -->
+<section id="experience" class="py-24">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="mb-16 fade-up">
+      <p class="section-tag mb-3">Career Path</p>
+      <h2 class="section-title text-4xl md:text-5xl">Professional <span class="gradient-text">Experience</span></h2>
+      <p class="text-slate-500 mt-4 max-w-xl">From freelancing on global platforms to specialised internships — a track record of consistent delivery and growth.</p>
+    </div>
+
+    <!-- Timeline -->
+    <div class="relative pl-12">
+      <div class="timeline-line"></div>
+
+      <!-- Item 1 -->
+      <div class="relative mb-12 fade-up">
+        <div class="timeline-dot" style="top:6px;"></div>
+        <div class="glass-card p-6 md:p-8">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+            <div>
+              <h3 class="text-lg font-display font-bold text-slate-100">Frontend Development Intern</h3>
+              <p class="text-cyan-400 text-sm font-semibold mt-0.5">Intern Intelligence · Remote</p>
+            </div>
+            <span class="badge">Jun 2025 – Mar 2026</span>
+          </div>
+          <ul class="space-y-2 text-slate-400 text-sm leading-relaxed">
+            <li class="flex gap-2"><i class="fa-solid fa-chevron-right text-cyan-500 mt-0.5 text-xs flex-shrink-0"></i>Built responsive web interfaces using <strong class="text-slate-300">React.js, HTML5,</strong> and CSS3.</li>
+            <li class="flex gap-2"><i class="fa-solid fa-chevron-right text-cyan-500 mt-0.5 text-xs flex-shrink-0"></i>Delivered UI/UX improvements recognised for outstanding performance within the global team.</li>
+            <li class="flex gap-2"><i class="fa-solid fa-chevron-right text-cyan-500 mt-0.5 text-xs flex-shrink-0"></i>Collaborated in a distributed virtual team environment to meet tight project deadlines.</li>
+          </ul>
+          <div class="flex flex-wrap gap-2 mt-5">
+            <span class="badge">React.js</span>
+            <span class="badge">HTML5</span>
+            <span class="badge">CSS3</span>
+            <span class="badge badge-violet">UI/UX</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 2 -->
+      <div class="relative mb-12 fade-up" style="transition-delay:0.1s">
+        <div class="timeline-dot" style="top:6px;"></div>
+        <div class="glass-card p-6 md:p-8">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+            <div>
+              <h3 class="text-lg font-display font-bold text-slate-100">Prompt Engineering Intern</h3>
+              <p class="text-cyan-400 text-sm font-semibold mt-0.5">Excelerate / Saint Louis University · Remote</p>
+            </div>
+            <span class="badge">Mar 2025 – Jun 2025</span>
+          </div>
+          <ul class="space-y-2 text-slate-400 text-sm leading-relaxed">
+            <li class="flex gap-2"><i class="fa-solid fa-chevron-right text-cyan-500 mt-0.5 text-xs flex-shrink-0"></i>Completed virtual internship covering AI prompt design and optimisation techniques.</li>
+            <li class="flex gap-2"><i class="fa-solid fa-chevron-right text-cyan-500 mt-0.5 text-xs flex-shrink-0"></i>Applied prompt engineering to real-world use cases, measurably improving AI output quality.</li>
+          </ul>
+          <div class="flex flex-wrap gap-2 mt-5">
+            <span class="badge">Prompt Engineering</span>
+            <span class="badge badge-violet">Generative AI</span>
+            <span class="badge">OpenAI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 3 -->
+      <div class="relative mb-12 fade-up" style="transition-delay:0.15s">
+        <div class="timeline-dot" style="top:6px;"></div>
+        <div class="glass-card p-6 md:p-8">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+            <div>
+              <h3 class="text-lg font-display font-bold text-slate-100">Data Analytics Intern</h3>
+              <p class="text-cyan-400 text-sm font-semibold mt-0.5">Excelerate / Saint Louis University · Remote</p>
+            </div>
+            <span class="badge">Mar 2025 – Apr 2025</span>
+          </div>
+          <ul class="space-y-2 text-slate-400 text-sm leading-relaxed">
+            <li class="flex gap-2"><i class="fa-solid fa-chevron-right text-cyan-500 mt-0.5 text-xs flex-shrink-0"></i>Analysed large datasets to extract and communicate actionable business insights.</li>
+            <li class="flex gap-2"><i class="fa-solid fa-chevron-right text-cyan-500 mt-0.5 text-xs flex-shrink-0"></i>Built interactive <strong class="text-slate-300">Looker Studio</strong> dashboards and wrote optimised <strong class="text-slate-300">PostgreSQL</strong> queries.</li>
+          </ul>
+          <div class="flex flex-wrap gap-2 mt-5">
+            <span class="badge">PostgreSQL</span>
+            <span class="badge">Looker Studio</span>
+            <span class="badge badge-violet">Data Analytics</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Item 4 -->
+      <div class="relative fade-up" style="transition-delay:0.2s">
+        <div class="timeline-dot" style="top:6px; border-color:#8b5cf6; box-shadow: 0 0 0 4px rgba(139,92,246,0.1), 0 0 20px rgba(139,92,246,0.3);"></div>
+        <div class="glass-card p-6 md:p-8" style="border-color:rgba(139,92,246,0.2);">
+          <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+            <div>
+              <h3 class="text-lg font-display font-bold text-slate-100">Freelance Web Developer & Designer</h3>
+              <p class="text-violet-400 text-sm font-semibold mt-0.5">Upwork & Fiverr · Pakistan</p>
+            </div>
+            <span class="badge badge-violet">Apr 2021 – Apr 2025 · 4 yrs</span>
+          </div>
+          <ul class="space-y-2 text-slate-400 text-sm leading-relaxed">
+            <li class="flex gap-2"><i class="fa-solid fa-chevron-right text-violet-500 mt-0.5 text-xs flex-shrink-0"></i>Designed and delivered <strong class="text-slate-300">50+ responsive websites</strong> (WordPress, Wix, Weebly) across diverse industries.</li>
+            <li class="flex gap-2"><i class="fa-solid fa-chevron-right text-violet-500 mt-0.5 text-xs flex-shrink-0"></i>Specialised in mobile-optimised, SEO-friendly sites; maintained a consistent <strong class="text-slate-300">5-star rating</strong>.</li>
+            <li class="flex gap-2"><i class="fa-solid fa-chevron-right text-violet-500 mt-0.5 text-xs flex-shrink-0"></i>Delivered fully customised sites tailored to client branding and UX goals.</li>
+          </ul>
+          <div class="flex flex-wrap gap-2 mt-5">
+            <span class="badge badge-violet">WordPress</span>
+            <span class="badge badge-violet">Wix</span>
+            <span class="badge badge-violet">SEO</span>
+            <span class="badge badge-violet">5★ Rating</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     CERTIFICATIONS
+════════════════════════════════════════════ -->
+<section id="certifications" class="py-24">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="mb-16 fade-up">
+      <p class="section-tag mb-3">Credentials</p>
+      <h2 class="section-title text-4xl md:text-5xl">Certifications &amp; <span class="gradient-text">Courses</span></h2>
+      <p class="text-slate-500 mt-4 max-w-xl">Verified credentials from globally recognised institutions — Google, Cisco, LinkedIn, RIT, and more.</p>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="certModal" onclick="closeCertModal()"
+         class="fixed inset-0 z-[999] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+      <div onclick="event.stopPropagation()" class="relative max-w-3xl w-full">
+        <button onclick="closeCertModal()"
+                class="absolute -top-12 right-0 text-slate-300 hover:text-cyan-400 transition-colors font-semibold flex items-center gap-2 text-sm">
+          <i class="fa-solid fa-xmark"></i> Close
+        </button>
+        <img id="certModalImg" src="" alt="Certificate"
+             class="w-full rounded-2xl shadow-2xl border border-white/10 max-h-[80vh] object-contain bg-white" />
+        <p id="certModalTitle" class="text-center text-slate-400 mt-4 text-sm font-semibold"></p>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+
+      <!-- 1 Google Analytics -->
+      <div onclick="openCertModal('certificates/google-analytics.png','Google Analytics Certification — Google')"
+           class="glass-card overflow-hidden cursor-pointer group hover:scale-[1.02] hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 fade-up">
+        <div class="relative h-44 overflow-hidden bg-slate-800">
+          <img src="certificates/google-analytics.png" alt="Google Analytics" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+               onerror="this.parentElement.innerHTML='<div class=\'flex items-center justify-center h-full\'><i class=\'fa-brands fa-google text-4xl\' style=\'color:#ea4335\'></i></div>'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+          <span class="absolute top-3 right-3 badge text-xs">Analytics</span>
+        </div>
+        <div class="p-4">
+          <h4 class="text-sm font-bold text-slate-100 leading-snug" style="font-family:'Syne',sans-serif;">Google Analytics Certification</h4>
+          <p class="text-xs text-cyan-400 mt-1 font-semibold">Google</p>
+          <p class="text-xs text-slate-500 mt-0.5">Jul 2025</p>
+        </div>
+      </div>
+
+      <!-- 2 Generative AI -->
+      <div onclick="openCertModal('certificates/Generative_AI.png','What Is Generative AI? — LinkedIn Learning')"
+           class="glass-card overflow-hidden cursor-pointer group hover:scale-[1.02] hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 fade-up" style="transition-delay:0.05s">
+        <div class="relative h-44 overflow-hidden bg-slate-800">
+          <img src="certificates/Generative_AI.png" alt="Generative AI" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+               onerror="this.parentElement.innerHTML='<div class=\'flex items-center justify-center h-full\'><i class=\'fa-brands fa-linkedin text-4xl\' style=\'color:#0a66c2\'></i></div>'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+          <span class="absolute top-3 right-3 badge text-xs">Gen AI</span>
+        </div>
+        <div class="p-4">
+          <h4 class="text-sm font-bold text-slate-100 leading-snug" style="font-family:'Syne',sans-serif;">What Is Generative AI?</h4>
+          <p class="text-xs text-cyan-400 mt-1 font-semibold">LinkedIn Learning</p>
+          <p class="text-xs text-slate-500 mt-0.5">Jul 2025</p>
+        </div>
+      </div>
+
+      <!-- 3 Cisco -->
+      <div onclick="openCertModal('certificates/cisco.jpg','Introduction to Cybersecurity — Cisco')"
+           class="glass-card overflow-hidden cursor-pointer group hover:scale-[1.02] hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 fade-up" style="transition-delay:0.1s">
+        <div class="relative h-44 overflow-hidden bg-slate-800">
+          <img src="certificates/cisco.jpg" alt="Cisco" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+               onerror="this.parentElement.innerHTML='<div class=\'flex items-center justify-center h-full\'><i class=\'fa-solid fa-shield-halved text-4xl text-cyan-400\'></i></div>'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+          <span class="absolute top-3 right-3 badge text-xs">Cybersecurity</span>
+        </div>
+        <div class="p-4">
+          <h4 class="text-sm font-bold text-slate-100 leading-snug" style="font-family:'Syne',sans-serif;">Introduction to Cybersecurity</h4>
+          <p class="text-xs text-cyan-400 mt-1 font-semibold">Cisco Networking Academy</p>
+          <p class="text-xs text-slate-500 mt-0.5">May 2025</p>
+        </div>
+      </div>
+
+      <!-- 4 Prompt Engineering -->
+      <div onclick="openCertModal('certificates/prompt-eng.jpg','Prompt Engineering Internship — RIT / Excelerate')"
+           class="glass-card overflow-hidden cursor-pointer group hover:scale-[1.02] hover:shadow-lg hover:shadow-violet-500/10 transition-all duration-300 fade-up" style="transition-delay:0.15s">
+        <div class="relative h-44 overflow-hidden bg-slate-800">
+          <img src="certificates/prompt-eng.jpg" alt="Prompt Engineering" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+               onerror="this.parentElement.innerHTML='<div class=\'flex items-center justify-center h-full\'><i class=\'fa-solid fa-brain text-4xl text-violet-400\'></i></div>'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+          <span class="absolute top-3 right-3 badge badge-violet text-xs">Prompt Eng</span>
+        </div>
+        <div class="p-4">
+          <h4 class="text-sm font-bold text-slate-100 leading-snug" style="font-family:'Syne',sans-serif;">Prompt Engineering Internship</h4>
+          <p class="text-xs text-violet-400 mt-1 font-semibold">RIT / Excelerate</p>
+          <p class="text-xs text-slate-500 mt-0.5">Jun 2025</p>
+        </div>
+      </div>
+
+      <!-- 5 Data Analyst -->
+      <div onclick="openCertModal('certificates/data-analyst.jpg','Data Analyst Associate Internship — SLU / Excelerate')"
+           class="glass-card overflow-hidden cursor-pointer group hover:scale-[1.02] hover:shadow-lg hover:shadow-violet-500/10 transition-all duration-300 fade-up" style="transition-delay:0.2s">
+        <div class="relative h-44 overflow-hidden bg-slate-800">
+          <img src="certificates/data-analyst.jpg" alt="Data Analyst" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+               onerror="this.parentElement.innerHTML='<div class=\'flex items-center justify-center h-full\'><i class=\'fa-solid fa-chart-bar text-4xl text-violet-400\'></i></div>'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+          <span class="absolute top-3 right-3 badge badge-violet text-xs">Data Analytics</span>
+        </div>
+        <div class="p-4">
+          <h4 class="text-sm font-bold text-slate-100 leading-snug" style="font-family:'Syne',sans-serif;">Data Analyst Associate Internship</h4>
+          <p class="text-xs text-violet-400 mt-1 font-semibold">Saint Louis University / Excelerate</p>
+          <p class="text-xs text-slate-500 mt-0.5">Apr 2025</p>
+        </div>
+      </div>
+
+      <!-- 6 Intern Intelligence -->
+      <div onclick="openCertModal('certificates/intern-intelligence.jpg','Frontend Development Internship — Intern Intelligence')"
+           class="glass-card overflow-hidden cursor-pointer group hover:scale-[1.02] hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 fade-up" style="transition-delay:0.25s">
+        <div class="relative h-44 overflow-hidden bg-slate-800">
+          <img src="certificates/intern-intelligence.jpg" alt="Intern Intelligence" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+               onerror="this.parentElement.innerHTML='<div class=\'flex items-center justify-center h-full\'><i class=\'fa-solid fa-laptop-code text-4xl text-cyan-400\'></i></div>'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+          <span class="absolute top-3 right-3 badge text-xs">Internship</span>
+        </div>
+        <div class="p-4">
+          <h4 class="text-sm font-bold text-slate-100 leading-snug" style="font-family:'Syne',sans-serif;">Frontend Development Internship</h4>
+          <p class="text-xs text-cyan-400 mt-1 font-semibold">Intern Intelligence</p>
+          <p class="text-xs text-slate-500 mt-0.5">2025</p>
+        </div>
+      </div>
+
+      <!-- 7 LinkedIn Marketing -->
+      <div onclick="openCertModal('certificates/linkedin-marketing.jpg','LinkedIn Marketing Strategy Certification')"
+           class="glass-card overflow-hidden cursor-pointer group hover:scale-[1.02] hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 fade-up" style="transition-delay:0.3s">
+        <div class="relative h-44 overflow-hidden bg-slate-800">
+          <img src="certificates/linkedin-marketing.jpg" alt="LinkedIn Marketing" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+               onerror="this.parentElement.innerHTML='<div class=\'flex items-center justify-center h-full\'><i class=\'fa-brands fa-linkedin text-4xl\' style=\'color:#0a66c2\'></i></div>'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+          <span class="absolute top-3 right-3 badge text-xs">Marketing</span>
+        </div>
+        <div class="p-4">
+          <h4 class="text-sm font-bold text-slate-100 leading-snug" style="font-family:'Syne',sans-serif;">LinkedIn Marketing Strategy</h4>
+          <p class="text-xs text-cyan-400 mt-1 font-semibold">LinkedIn Marketing Labs</p>
+          <p class="text-xs text-slate-500 mt-0.5">Aug 2025</p>
+        </div>
+      </div>
+
+      <!-- 8 Google Web Designer -->
+      <div onclick="openCertModal('certificates/google-web-designer.jpg','Interactive Creatives — Google Web Designer')"
+           class="glass-card overflow-hidden cursor-pointer group hover:scale-[1.02] hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 fade-up" style="transition-delay:0.35s">
+        <div class="relative h-44 overflow-hidden bg-slate-800">
+          <img src="certificates/google-web-designer.jpg" alt="Google Web Designer" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+               onerror="this.parentElement.innerHTML='<div class=\'flex items-center justify-center h-full\'><i class=\'fa-brands fa-google text-4xl\' style=\'color:#ea4335\'></i></div>'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+          <span class="absolute top-3 right-3 badge text-xs">Google</span>
+        </div>
+        <div class="p-4">
+          <h4 class="text-sm font-bold text-slate-100 leading-snug" style="font-family:'Syne',sans-serif;">Interactive Creatives — Google Web Designer</h4>
+          <p class="text-xs text-cyan-400 mt-1 font-semibold">Google / Coursera</p>
+          <p class="text-xs text-slate-500 mt-0.5">Jul 2025</p>
+        </div>
+      </div>
+
+      <!-- 9 WordPress -->
+      <div onclick="openCertModal('certificates/wordpress.jpg','Build a Free Website with WordPress — Coursera')"
+           class="glass-card overflow-hidden cursor-pointer group hover:scale-[1.02] hover:shadow-lg hover:shadow-violet-500/10 transition-all duration-300 fade-up" style="transition-delay:0.4s">
+        <div class="relative h-44 overflow-hidden bg-slate-800">
+          <img src="certificates/wordpress.jpg" alt="WordPress" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+               onerror="this.parentElement.innerHTML='<div class=\'flex items-center justify-center h-full\'><i class=\'fa-brands fa-wordpress text-4xl text-violet-400\'></i></div>'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+          <span class="absolute top-3 right-3 badge badge-violet text-xs">WordPress</span>
+        </div>
+        <div class="p-4">
+          <h4 class="text-sm font-bold text-slate-100 leading-snug" style="font-family:'Syne',sans-serif;">Build a Free Website with WordPress</h4>
+          <p class="text-xs text-violet-400 mt-1 font-semibold">Coursera</p>
+          <p class="text-xs text-slate-500 mt-0.5">Dec 2024</p>
+        </div>
+      </div>
+
+      <!-- 10 Agile -->
+      <div onclick="openCertModal('certificates/agile.jpg','Agile Project Management — HP LIFE')"
+           class="glass-card overflow-hidden cursor-pointer group hover:scale-[1.02] hover:shadow-lg hover:shadow-violet-500/10 transition-all duration-300 fade-up" style="transition-delay:0.45s">
+        <div class="relative h-44 overflow-hidden bg-slate-800">
+          <img src="certificates/agile.jpg" alt="Agile" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+               onerror="this.parentElement.innerHTML='<div class=\'flex items-center justify-center h-full\'><i class=\'fa-solid fa-arrows-spin text-4xl text-violet-400\'></i></div>'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+          <span class="absolute top-3 right-3 badge badge-violet text-xs">Agile</span>
+        </div>
+        <div class="p-4">
+          <h4 class="text-sm font-bold text-slate-100 leading-snug" style="font-family:'Syne',sans-serif;">Agile Project Management</h4>
+          <p class="text-xs text-violet-400 mt-1 font-semibold">HP LIFE / HP Foundation</p>
+          <p class="text-xs text-slate-500 mt-0.5">Sep 2024</p>
+        </div>
+      </div>
+
+      <!-- 11 HP Cybersecurity -->
+      <div onclick="openCertModal('certificates/Cybersecurity.png','Cybersecurity Awareness — HP LIFE / HP Foundation')"
+           class="glass-card overflow-hidden cursor-pointer group hover:scale-[1.02] hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 fade-up" style="transition-delay:0.5s">
+        <div class="relative h-44 overflow-hidden bg-slate-800">
+          <img src="certificates/Cybersecurity.png" alt="HP Cybersecurity" loading="lazy"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+               onerror="this.parentElement.innerHTML='<div class=\'flex items-center justify-center h-full\'><i class=\'fa-solid fa-lock text-4xl text-cyan-400\'></i></div>'" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+          <span class="absolute top-3 right-3 badge text-xs">Cybersecurity</span>
+        </div>
+        <div class="p-4">
+          <h4 class="text-sm font-bold text-slate-100 leading-snug" style="font-family:'Syne',sans-serif;">Cybersecurity Awareness</h4>
+          <p class="text-xs text-cyan-400 mt-1 font-semibold">HP LIFE / HP Foundation</p>
+          <p class="text-xs text-slate-500 mt-0.5">Sep 2024</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+function openCertModal(src, title) {
+  document.getElementById('certModalImg').src = src;
+  document.getElementById('certModalTitle').textContent = title;
+  const m = document.getElementById('certModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  document.body.style.overflow = 'hidden';
+}
+function closeCertModal() {
+  const m = document.getElementById('certModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCertModal(); });
+</script>
+
+
+<!-- ═══════════════════════════════════════════
+     PROJECTS
+════════════════════════════════════════════ -->
+<section id="projects" class="py-24">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="mb-16 fade-up">
+      <p class="section-tag mb-3">Featured Work</p>
+      <h2 class="section-title text-4xl md:text-5xl">Key <span class="gradient-text">Projects</span></h2>
+      <p class="text-slate-500 mt-4 max-w-xl">From AI-powered voice applications to real-time campus security systems — built with modern, production-grade stacks.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <!-- Project 1 -->
+      <div class="glass-card p-7 flex flex-col fade-up" style="border-color:rgba(6,182,212,0.15);">
+        <div class="flex items-start justify-between mb-5">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,rgba(6,182,212,0.15),rgba(6,182,212,0.05));border:1px solid rgba(6,182,212,0.2);">
+            <i class="fa-solid fa-microphone text-cyan-400 text-lg"></i>
+          </div>
+          <div class="flex gap-2">
+            <span class="badge text-xs">AI · Voice</span>
+          </div>
+        </div>
+
+        <h3 class="text-xl font-display font-bold text-slate-100 mb-2">AI-Powered Interview Coach</h3>
+        <p class="text-slate-400 text-sm leading-relaxed mb-6 flex-1">
+          A voice-interactive interview simulation platform with real-time AI feedback. Accepts any job description and dynamically generates role-specific interview questions, coaching users to land their dream roles.
+        </p>
+
+        <div class="flex flex-wrap gap-2 mb-6">
+          <span class="badge">MERN Stack</span>
+          <span class="badge">OpenAI API</span>
+          <span class="badge">Whisper API</span>
+          <span class="badge badge-violet">React.js</span>
+          <span class="badge badge-violet">Node.js</span>
+        </div>
+
+        <!-- Highlights -->
+        <div class="space-y-2 mb-6 p-4 rounded-lg" style="background:rgba(6,182,212,0.04);border:1px solid rgba(6,182,212,0.08);">
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <i class="fa-solid fa-check text-cyan-400"></i> Voice-interactive real-time AI feedback
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <i class="fa-solid fa-check text-cyan-400"></i> Dynamic role-specific question generation
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <i class="fa-solid fa-check text-cyan-400"></i> Speech-to-text via Whisper API
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Project 2 -->
+      <div class="glass-card p-7 flex flex-col fade-up" style="transition-delay:0.1s; border-color:rgba(139,92,246,0.15);">
+        <div class="flex items-start justify-between mb-5">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,rgba(139,92,246,0.15),rgba(139,92,246,0.05));border:1px solid rgba(139,92,246,0.2);">
+            <i class="fa-solid fa-eye text-violet-400 text-lg"></i>
+          </div>
+          <div class="flex gap-2">
+            <span class="badge badge-violet text-xs">AI · CV</span>
+          </div>
+        </div>
+
+        <h3 class="text-xl font-display font-bold text-slate-100 mb-2">Augmented Faces — AI Campus Disciplinary System</h3>
+        <p class="text-slate-400 text-sm leading-relaxed mb-6 flex-1">
+          Automated campus monitoring platform leveraging high-accuracy facial recognition for real-time detection. Complete admin dashboard for tracking, flagging incidents, and generating automated disciplinary reports.
+        </p>
+
+        <div class="flex flex-wrap gap-2 mb-6">
+          <span class="badge badge-violet">OpenCV</span>
+          <span class="badge badge-violet">TensorFlow</span>
+          <span class="badge">Laravel</span>
+          <span class="badge">MySQL</span>
+          <span class="badge">PHP</span>
+        </div>
+
+        <!-- Highlights -->
+        <div class="space-y-2 mb-6 p-4 rounded-lg" style="background:rgba(139,92,246,0.04);border:1px solid rgba(139,92,246,0.08);">
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <i class="fa-solid fa-check text-violet-400"></i> High-accuracy real-time facial recognition
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <i class="fa-solid fa-check text-violet-400"></i> Automated incident report generation
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <i class="fa-solid fa-check text-violet-400"></i> Laravel + MySQL admin dashboard
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Project 3 — Freelance Work -->
+      <div class="glass-card p-7 flex flex-col fade-up" style="transition-delay:0.15s">
+        <div class="flex items-start justify-between mb-5">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,rgba(16,185,129,0.15),rgba(16,185,129,0.05));border:1px solid rgba(16,185,129,0.2);">
+            <i class="fa-solid fa-globe text-emerald-400 text-lg"></i>
+          </div>
+          <span class="badge" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.2);color:#34d399;">50+ Sites</span>
+        </div>
+
+        <h3 class="text-xl font-display font-bold text-slate-100 mb-2">Freelance Web Portfolio</h3>
+        <p class="text-slate-400 text-sm leading-relaxed mb-6 flex-1">
+          A 4-year body of work spanning 50+ client websites across e-commerce, service, portfolio, and corporate verticals. Consistent 5-star delivery with a focus on SEO, mobile performance, and bespoke branding.
+        </p>
+
+        <div class="flex flex-wrap gap-2 mb-6">
+          <span class="badge" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.2);color:#34d399;">WordPress</span>
+          <span class="badge" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.2);color:#34d399;">Wix</span>
+          <span class="badge" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.2);color:#34d399;">Weebly</span>
+          <span class="badge" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.2);color:#34d399;">SEO</span>
+          <span class="badge" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.2);color:#34d399;">Google Ads</span>
+        </div>
+
+        <div class="space-y-2 mb-6 p-4 rounded-lg" style="background:rgba(16,185,129,0.04);border:1px solid rgba(16,185,129,0.08);">
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <i class="fa-solid fa-check text-emerald-400"></i> Upwork & Fiverr — 5★ consistent rating
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <i class="fa-solid fa-check text-emerald-400"></i> Mobile-first, SEO-optimised across all builds
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Project 4 — Analytics / Marketing -->
+      <div class="glass-card p-7 flex flex-col fade-up" style="transition-delay:0.2s">
+        <div class="flex items-start justify-between mb-5">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(245,158,11,0.05));border:1px solid rgba(245,158,11,0.2);">
+            <i class="fa-solid fa-chart-line text-amber-400 text-lg"></i>
+          </div>
+          <span class="badge" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.2);color:#fbbf24;">Analytics</span>
+        </div>
+
+        <h3 class="text-xl font-display font-bold text-slate-100 mb-2">Data Analytics & Marketing Dashboards</h3>
+        <p class="text-slate-400 text-sm leading-relaxed mb-6 flex-1">
+          Interactive business intelligence dashboards built during the Excelerate internship. Leveraged Looker Studio and PostgreSQL to surface real-time KPIs, paired with Google Ads campaign management and analytics.
+        </p>
+
+        <div class="flex flex-wrap gap-2 mb-6">
+          <span class="badge" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.2);color:#fbbf24;">Looker Studio</span>
+          <span class="badge" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.2);color:#fbbf24;">PostgreSQL</span>
+          <span class="badge" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.2);color:#fbbf24;">Google Ads</span>
+          <span class="badge" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.2);color:#fbbf24;">Analytics</span>
+        </div>
+
+        <div class="space-y-2 mb-6 p-4 rounded-lg" style="background:rgba(245,158,11,0.04);border:1px solid rgba(245,158,11,0.08);">
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <i class="fa-solid fa-check text-amber-400"></i> Real-time KPI dashboards for business decision-making
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <i class="fa-solid fa-check text-amber-400"></i> Optimised PostgreSQL queries for performance
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     SKILLS
+════════════════════════════════════════════ -->
+<section id="skills" class="py-24">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="mb-16 fade-up">
+      <p class="section-tag mb-3">Technical Toolkit</p>
+      <h2 class="section-title text-4xl md:text-5xl">Skills &amp; <span class="gradient-text">Expertise</span></h2>
+      <p class="text-slate-500 mt-4 max-w-xl">A curated stack spanning frontend finesse, backend architecture, AI integration, and data — built over 4 years of real-world delivery.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+
+      <!-- Frontend -->
+      <div class="glass-card p-6 fade-up">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-cyan-400/10 border border-cyan-400/20">
+            <i class="fa-solid fa-palette text-cyan-400 text-sm"></i>
+          </div>
+          <h3 class="font-display font-700 text-slate-100 text-sm tracking-wide" style="font-family:'Syne',sans-serif;font-weight:700;">Frontend</h3>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>React.js</span><span>90%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="90"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>HTML5 / CSS3</span><span>95%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="95"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>JavaScript</span><span>88%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="88"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>Responsive Design</span><span>95%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="95"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backend -->
+      <div class="glass-card p-6 fade-up" style="transition-delay:0.1s">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-violet-400/10 border border-violet-400/20">
+            <i class="fa-solid fa-server text-violet-400 text-sm"></i>
+          </div>
+          <h3 class="font-display font-700 text-slate-100 text-sm tracking-wide" style="font-family:'Syne',sans-serif;font-weight:700;">Backend</h3>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>Node.js / Express</span><span>85%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>PHP / Laravel</span><span>80%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="80"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>REST APIs</span><span>90%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="90"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>Python</span><span>75%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="75"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI & Data -->
+      <div class="glass-card p-6 fade-up" style="transition-delay:0.15s">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-blue-400/10 border border-blue-400/20">
+            <i class="fa-solid fa-brain text-blue-400 text-sm"></i>
+          </div>
+          <h3 class="font-display font-700 text-slate-100 text-sm tracking-wide" style="font-family:'Syne',sans-serif;font-weight:700;">AI &amp; Data</h3>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>OpenAI API</span><span>88%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="88"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>TensorFlow / OpenCV</span><span>75%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="75"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>Prompt Engineering</span><span>85%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>Data Analytics</span><span>78%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="78"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tools & DBs -->
+      <div class="glass-card p-6 fade-up" style="transition-delay:0.2s">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-emerald-400/10 border border-emerald-400/20">
+            <i class="fa-solid fa-database text-emerald-400 text-sm"></i>
+          </div>
+          <h3 class="font-display font-700 text-slate-100 text-sm tracking-wide" style="font-family:'Syne',sans-serif;font-weight:700;">DBs &amp; Tools</h3>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>MongoDB</span><span>85%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>MySQL / PostgreSQL</span><span>82%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="82"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>Git / GitHub</span><span>90%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="90"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>Agile / SDLC</span><span>85%</span></div>
+            <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Certification row -->
+    <div class="fade-up mt-10">
+      <p class="section-tag mb-5">Certifications</p>
+      <div class="flex flex-wrap gap-3">
+        <div class="glass-card px-4 py-3 flex items-center gap-3">
+          <i class="fa-brands fa-google text-blue-400 text-sm"></i>
+          <span class="text-xs text-slate-300">Google Analytics Certification</span>
+        </div>
+        <div class="glass-card px-4 py-3 flex items-center gap-3">
+          <i class="fa-solid fa-certificate text-cyan-400 text-sm"></i>
+          <span class="text-xs text-slate-300">Interactive Creatives — Coursera</span>
+        </div>
+        <div class="glass-card px-4 py-3 flex items-center gap-3">
+          <i class="fa-brands fa-linkedin text-blue-500 text-sm"></i>
+          <span class="text-xs text-slate-300">LinkedIn Marketing Strategy — HP LIFE</span>
+        </div>
+        <div class="glass-card px-4 py-3 flex items-center gap-3">
+          <i class="fa-solid fa-robot text-violet-400 text-sm"></i>
+          <span class="text-xs text-slate-300">Prompt Engineering Internship — SLU</span>
+        </div>
+        <div class="glass-card px-4 py-3 flex items-center gap-3">
+          <i class="fa-solid fa-chart-bar text-emerald-400 text-sm"></i>
+          <span class="text-xs text-slate-300">Data Analytics Internship — SLU</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     CONTACT
+════════════════════════════════════════════ -->
+<section id="contact" class="py-24">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="mb-16 fade-up">
+      <p class="section-tag mb-3">Get In Touch</p>
+      <h2 class="section-title text-4xl md:text-5xl">Let's <span class="gradient-text">Work Together</span></h2>
+      <p class="text-slate-500 mt-4 max-w-xl">Have a project in mind or want to discuss opportunities? I'd love to hear from you. Reach out and let's build something great.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-10">
+
+      <!-- Contact info -->
+      <div class="lg:col-span-2 space-y-6 fade-up">
+
+        <div class="glass-card p-5 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.2);">
+            <i class="fa-regular fa-envelope text-cyan-400"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 mb-0.5">Email</p>
+            <a href="mailto:abdulrafayminhas23@gmail.com" class="text-sm text-slate-200 hover:text-cyan-400 transition-colors">abdulrafayminhas23@gmail.com</a>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.2);">
+            <i class="fa-solid fa-phone text-violet-400"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 mb-0.5">Phone</p>
+            <a href="tel:+923076777259" class="text-sm text-slate-200 hover:text-violet-400 transition-colors">+92 307 677 7259</a>
+          </div>
+        </div>
+
+        <div class="glass-card p-5 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.2);">
+            <i class="fa-solid fa-location-dot text-cyan-400"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 mb-0.5">Location</p>
+            <p class="text-sm text-slate-200">Islamabad, Pakistan</p>
+          </div>
+        </div>
+
+        <!-- Social links -->
+        <div class="glass-card p-6">
+          <p class="text-xs text-slate-500 mb-4 font-display tracking-widest uppercase" style="font-family:'Syne',sans-serif;">Connect</p>
+          <div class="flex gap-3">
+            <a href="https://github.com/Rafy987" target="_blank"
+               class="flex-1 flex flex-col items-center gap-2 p-3 rounded-xl text-slate-400 hover:text-slate-200 transition-all hover:bg-white/5 border border-transparent hover:border-white/08">
+              <i class="fa-brands fa-github text-lg"></i>
+              <span class="text-xs">GitHub</span>
+            </a>
+            <a href="https://linkedin.com/in/rafayminhas" target="_blank"
+               class="flex-1 flex flex-col items-center gap-2 p-3 rounded-xl text-slate-400 hover:text-blue-400 transition-all hover:bg-blue-400/5 border border-transparent hover:border-blue-400/20">
+              <i class="fa-brands fa-linkedin-in text-lg"></i>
+              <span class="text-xs">LinkedIn</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Contact form -->
+      <div class="lg:col-span-3 fade-up" style="transition-delay:0.1s">
+        <div class="glass-card p-8">
+          <form id="contactForm" class="space-y-5">
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-xs text-slate-500 mb-2 font-display tracking-wide" style="font-family:'Syne',sans-serif;">Full Name</label>
+                <input type="text" id="name" class="form-input" placeholder="Your full name" required />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 mb-2 font-display tracking-wide" style="font-family:'Syne',sans-serif;">Email Address</label>
+                <input type="email" id="email" class="form-input" placeholder="your@email.com" required />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-2 font-display tracking-wide" style="font-family:'Syne',sans-serif;">Subject</label>
+              <input type="text" id="subject" class="form-input" placeholder="What is this regarding?" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-500 mb-2 font-display tracking-wide" style="font-family:'Syne',sans-serif;">Message</label>
+              <textarea id="message" rows="5" class="form-input resize-none" placeholder="Share details about your project or inquiry..." required></textarea>
+            </div>
+            <button type="submit" class="btn-primary w-full justify-center py-4 text-sm">
+              <i class="fa-regular fa-paper-plane"></i>
+              <span>Send Message</span>
+            </button>
+          </form>
+
+          <!-- Success message -->
+          <div id="formSuccess" class="hidden text-center py-8">
+            <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background:rgba(6,182,212,0.1);border:2px solid rgba(6,182,212,0.3);">
+              <i class="fa-solid fa-check text-cyan-400 text-2xl"></i>
+            </div>
+            <h4 class="font-display font-bold text-slate-100 mb-2" style="font-family:'Syne',sans-serif;">Message Sent!</h4>
+            <p class="text-slate-400 text-sm">Thanks for reaching out. I'll get back to you within 24 hours.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer class="border-t border-white/5 py-10">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="font-display font-800 text-xl gradient-text" style="font-family:'Syne',sans-serif;font-weight:800;">ARM</span>
+        <span class="text-slate-600">·</span>
+        <span class="text-slate-500 text-sm">Abdul Rafay Minhas</span>
+      </div>
+      <p class="text-slate-600 text-sm">© 2025 Abdul Rafay Minhas. Crafted with precision.</p>
+      <div class="flex gap-4 social-float">
+        <a href="https://github.com/Rafy987" target="_blank" title="GitHub"><i class="fa-brands fa-github"></i></a>
+        <a href="https://linkedin.com/in/rafayminhas" target="_blank" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="mailto:abdulrafayminhas23@gmail.com" title="Email"><i class="fa-regular fa-envelope"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+  // ── Cursor glow ──
+  const cursorGlow = document.getElementById('cursorGlow');
+  document.addEventListener('mousemove', e => {
+    cursorGlow.style.left = e.clientX + 'px';
+    cursorGlow.style.top  = e.clientY + 'px';
+  });
+
+  // ── Scroll progress bar ──
+  const progress = document.getElementById('scroll-progress');
+  window.addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (window.scrollY / max * 100) + '%';
+  });
+
+  // ── Navbar scroll effect ──
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // ── Hamburger ──
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const h1 = document.getElementById('h1');
+  const h2 = document.getElementById('h2');
+  const h3 = document.getElementById('h3');
+  let menuOpen = false;
+
+  hamburger.addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    mobileMenu.classList.toggle('open', menuOpen);
+    if (menuOpen) {
+      h1.style.transform = 'rotate(45deg) translate(4px, 4px)';
+      h2.style.opacity = '0';
+      h3.style.transform = 'rotate(-45deg) translate(4px, -4px)';
+      h3.style.width = '24px';
+    } else {
+      h1.style.transform = '';
+      h2.style.opacity = '';
+      h3.style.transform = '';
+      h3.style.width = '';
+    }
+  });
+
+  // Close mobile menu on link click
+  mobileMenu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      menuOpen = false;
+      mobileMenu.classList.remove('open');
+      h1.style.transform = ''; h2.style.opacity = ''; h3.style.transform = ''; h3.style.width = '';
+    });
+  });
+
+  // ── Intersection Observer — fade-up ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ── Skill bars — trigger when visible ──
+  const skillObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.skill-bar-fill').forEach(bar => {
+          const w = bar.getAttribute('data-width');
+          setTimeout(() => { bar.style.width = w + '%'; }, 200);
+        });
+        skillObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.glass-card').forEach(card => {
+    if (card.querySelector('.skill-bar-fill')) skillObserver.observe(card);
+  });
+
+  // ── Hero immediate visibility ──
+  setTimeout(() => {
+    document.querySelectorAll('#hero .fade-up').forEach(el => el.classList.add('visible'));
+  }, 100);
+
+  // ── Contact form ──
+  const form = document.getElementById('contactForm');
+  const success = document.getElementById('formSuccess');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const btn = form.querySelector('button[type=submit]');
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Sending...</span>';
+    btn.disabled = true;
+    setTimeout(() => {
+      form.style.display = 'none';
+      success.classList.remove('hidden');
+    }, 1600);
+  });
+
+  // ── Active nav highlight on scroll ──
+  const sections = ['hero','experience','certifications','projects','skills','contact'];
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && window.scrollY >= el.offsetTop - 120) current = id;
+    });
+    navLinks.forEach(link => {
+      const href = link.getAttribute('href').replace('#','');
+      if (href === current) {
+        link.style.color = '#22d3ee';
+      } else {
+        link.style.color = '';
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
